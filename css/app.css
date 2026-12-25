@@ -448,6 +448,50 @@ table.data th { color: var(--ink-500); font-size: 11px; letter-spacing: .06em; }
 .promo .art { overflow: hidden; }
 .promo .art .prod-img, .promo .art .prod-fallback { width: 100%; height: 100%; object-fit: cover; }
 
+html.motion-ok main > *,
+html.motion-ok .perks-bar,
+html.motion-ok .site-footer,
+html.motion-ok .admin-main > * {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity .5s ease var(--reveal-delay, 0ms), transform .5s ease var(--reveal-delay, 0ms);
+}
+html.motion-ok main > *.in-view,
+html.motion-ok .perks-bar.in-view,
+html.motion-ok .site-footer.in-view,
+html.motion-ok .admin-main > *.in-view {
+  opacity: 1;
+  transform: none;
+}
+.product-card { transition: transform .2s ease, box-shadow .2s ease; }
+.product-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+.product-card .media { overflow: hidden; }
+.product-card .prod-img { transition: transform .35s ease; }
+.product-card:hover .prod-img { transform: scale(1.05); }
+.cat-tile { transition: transform .2s ease, box-shadow .2s ease; }
+.hero-art .float-card { animation: floaty 5.5s ease-in-out infinite; }
+.float-b { animation-delay: .7s; }
+.float-c { animation-delay: 1.2s; }
+@keyframes floaty {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.motion-ok main > *,
+  html.motion-ok .perks-bar,
+  html.motion-ok .site-footer,
+  html.motion-ok .admin-main > *,
+  .product-card,
+  .product-card .prod-img,
+  .cat-tile,
+  .hero-art .float-card {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
 @media (max-width: 980px) {
   .hero-inner, .shop-layout, .pdp, .cart-layout, .check-layout, .confirm-grid, .account-layout, .split, .admin, .admin-grid, .edit-grid, .footer-grid, .kpis, .stats, .quotes, .promo-grid, .newsletter { grid-template-columns: 1fr; }
   .product-row, .cat-grid { grid-template-columns: repeat(2, 1fr); }
