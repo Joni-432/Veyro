@@ -59,6 +59,7 @@ function P(p) {
   return Object.assign({
     status: "active", featured: false, isNew: false, trending: false, bestseller: false,
     sold: 40, rating: 0, reviewCount: 0, stockAlert: 5, specs: [], reviews: [],
+    image: p.image || "assets/products/" + p.id + ".jpg",
   }, p, { current: price, compare, discount });
 }
 
