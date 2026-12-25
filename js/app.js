@@ -93,6 +93,10 @@
       const loaded = Object.assign(defaultState(), JSON.parse(raw));
       if (Array.isArray(loaded.products)) {
         loaded.products.forEach((p) => { if (!p.image) p.image = "assets/products/" + p.id + ".jpg"; });
+        const have = new Set(loaded.products.map((p) => p.id));
+        VEYRO.PRODUCTS.forEach((p) => {
+          if (!have.has(p.id)) loaded.products.push(JSON.parse(JSON.stringify(p)));
+        });
       }
       return loaded;
     } catch {
@@ -332,7 +336,7 @@
     return `
     <section class="hero"><div class="container hero-inner">
       <div>
-        <div class="pill">✦ 44 products · new arrivals weekly</div>
+        <div class="pill">✦ ${activeProducts().length} products · new arrivals weekly</div>
         <h1>Shop smarter.<span>Live better.</span></h1>
         <p class="lead">Tech, home and style picked for quality and value. Fast delivery, free returns, and Ask Veyro to help you choose.</p>
         <div class="hero-actions">
@@ -350,7 +354,7 @@
     </div></section>
     <section class="section"><div class="container">
       <div class="section-head"><div><h2>Shop by category</h2><p>Find exactly what you need, faster.</p></div><a class="link-arrow" href="#/shop">All products →</a></div>
-      <div class="cat-grid">${VEYRO.CATEGORIES.map((c) => `<a class="cat-tile" href="#/shop?cat=${c.id}"><div class="cat-ico">${catIcon(c.icon)}</div><strong>${esc(c.name)}</strong><span>${c.children.length} subcategor${c.children.length === 1 ? "y" : "ies"}</span></a>`).join("")}</div>
+      <div class="cat-grid">${VEYRO.CATEGORIES.map((c) => { const n = activeProducts().filter((p) => p.cat === c.id).length; return `<a class="cat-tile" href="#/shop?cat=${c.id}"><div class="cat-ico">${catIcon(c.icon)}</div><strong>${esc(c.name)}</strong><span>${n} product${n === 1 ? "" : "s"}</span></a>`; }).join("")}</div>
     </div></section>
     <section class="section"><div class="container">
       <div class="section-head"><div><h2>Trending now</h2><p>What shoppers are looking at this week.</p></div><a class="link-arrow" href="#/shop">Shop all →</a></div>
@@ -933,6 +937,34 @@
 
     app.innerHTML = isAdmin ? main + chatWidget() : header() + `<main>${main}</main>` + footer() + chatWidget();
     document.title = isAdmin ? "Veyro Admin" : "Veyro — Shop smarter. Live better.";
+    motion();
+  }
+
+  let motionObserver;
+  let lastMotionPath = "";
+  function motion() {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.documentElement.classList.toggle("motion-ok", !reduce);
+    if (motionObserver) motionObserver.disconnect();
+    const path = parseHash().path;
+    const replay = path !== lastMotionPath;
+    lastMotionPath = path;
+    const nodes = $$("main > *, .perks-bar, .site-footer, .admin-main > *");
+    if (reduce || !replay) {
+      nodes.forEach((n) => n.classList.add("in-view"));
+      return;
+    }
+    motionObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("in-view");
+        motionObserver.unobserve(entry.target);
+      });
+    }, { threshold: 0.08, rootMargin: "0px 0px -24px 0px" });
+    nodes.forEach((n, i) => {
+      n.style.setProperty("--reveal-delay", Math.min(i, 6) * 45 + "ms");
+      motionObserver.observe(n);
+    });
   }
 
   function answerChat(msg) {
