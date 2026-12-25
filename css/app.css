@@ -62,7 +62,9 @@ h1, h2, h3, p { margin-top: 0; }
   border-bottom: 1px solid var(--line);
 }
 .header-main { display: flex; align-items: center; gap: 20px; height: var(--header-h); }
-.logo { display: inline-flex; align-items: center; gap: 10px; color: var(--ink-900); flex: none; }
+.logo,
+.site-footer a.logo,
+.mobile-drawer a.logo { display: inline-flex; align-items: center; gap: 10px; color: var(--ink-900); flex: none; }
 .logo:hover { color: var(--ink-900); }
 .logo img { width: 36px; height: 36px; }
 .logo strong { font-size: 1.3rem; font-weight: 800; letter-spacing: -.04em; }
