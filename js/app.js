@@ -52,8 +52,12 @@
   };
 
   function art(product, cls = "art-svg") {
-    const inner = ICONS[product.icon] || ICONS.book;
-    return `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true" style="background:${product.bg || "#eef3fb"}">${inner}</svg>`;
+    const inner = ICONS[product?.icon] || ICONS.book;
+    const fallback = `<svg class="${cls} prod-fallback" viewBox="0 0 100 100" aria-hidden="true" style="display:none;background:${product?.bg || "#eef3fb"}">${inner}</svg>`;
+    if (product && product.image) {
+      return `<img class="${cls} prod-img" src="${esc(product.image)}" alt="${esc(product.name || "")}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">${fallback}`;
+    }
+    return `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true" style="background:${product?.bg || "#eef3fb"}">${inner}</svg>`;
   }
   function catIcon(name) {
     const map = { cpu: ICONS.cpu, home: ICONS.home, shirt: ICONS.shirt, sparkle: ICONS.sparkle, activity: ICONS.activity, book: ICONS.book, puzzle: ICONS.puzzleIcon, briefcase: ICONS.briefcase };
@@ -86,7 +90,11 @@
     try {
       const raw = localStorage.getItem(KEY);
       if (!raw) return defaultState();
-      return Object.assign(defaultState(), JSON.parse(raw));
+      const loaded = Object.assign(defaultState(), JSON.parse(raw));
+      if (Array.isArray(loaded.products)) {
+        loaded.products.forEach((p) => { if (!p.image) p.image = "assets/products/" + p.id + ".jpg"; });
+      }
+      return loaded;
     } catch {
       return defaultState();
     }
@@ -282,10 +290,10 @@
   function footer() {
     return `
     <section class="perks-bar"><div class="container">
-      <div><strong>Fast delivery</strong><span>Free standard shipping over €75.00</span></div>
-      <div><strong>30-day returns</strong><span>Changed your mind? Send it back for free.</span></div>
-      <div><strong>Secure checkout</strong><span>Cash on delivery available on every order.</span></div>
-      <div><strong>Real support</strong><span>Mon–Fri 9:00–18:00 CET</span></div>
+      <div class="perk-card"><div class="perk-ico" aria-hidden="true">🚚</div><div><strong>Fast delivery</strong><span>Free standard shipping over €75.00</span></div></div>
+      <div class="perk-card"><div class="perk-ico" aria-hidden="true">🔄</div><div><strong>30-day returns</strong><span>Changed your mind? Send it back for free.</span></div></div>
+      <div class="perk-card"><div class="perk-ico" aria-hidden="true">🔒</div><div><strong>Secure checkout</strong><span>Cash on delivery available on every order.</span></div></div>
+      <div class="perk-card"><div class="perk-ico" aria-hidden="true">💬</div><div><strong>Real support</strong><span>Mon–Fri 9:00–18:00 CET</span></div></div>
     </div></section>
     <footer class="site-footer"><div class="container">
       <div class="footer-grid">
@@ -493,7 +501,7 @@
     const t = totals();
     return `<aside class="panel">
       <h3>Order summary</h3>
-      ${opts.checkout ? t.lines.map((l) => `<div class="summary-row"><span>${esc(l.product.name)} × ${l.qty}</span><strong>${money(l.line)}</strong></div>`).join("") : `
+      ${opts.checkout ? t.lines.map((l) => `<div class="summary-row"><span style="display:flex;align-items:center;gap:8px"><span class="thumb" style="width:36px;height:36px;border-radius:6px;overflow:hidden;flex:none">${art(l.product)}</span><span>${esc(l.product.name)} × ${l.qty}</span></span><strong>${money(l.line)}</strong></div>`).join("") : `
         ${t.coupon ? `<div class="coupon-ok"><div><strong>${esc(t.coupon.code)}</strong><div>${esc(t.coupon.label)}</div></div><button class="btn btn-ghost btn-sm" data-remove-coupon="1">Remove</button></div>` : `
         <div class="field"><label>Discount code</label><div class="coupon-box"><input id="coupon" placeholder="E.G. WELCOME10"><button class="btn btn-ghost" data-apply-coupon="1">Apply</button></div></div>`}
         <h4>Delivery</h4>
@@ -659,7 +667,7 @@
           <div style="display:flex;gap:8px"><button class="btn btn-ghost" data-rebuy="${order.id}">Buy again</button>${["Pending", "Confirmed"].includes(order.status) ? `<button class="btn btn-danger" data-cancel="${order.id}">Cancel order</button>` : ""}</div></div>
         <div class="panel timeline">${steps.map((s, i) => `<div class="${i <= idx ? "on" : ""}"><div class="dot">${i <= idx ? "✓" : i + 1}</div>${s}</div>`).join("")}</div>
         <div class="split">
-          <div class="panel"><h3>Items</h3>${(order.lines || []).map((l) => `<div class="summary-row"><span>${esc(l.name)}<div class="vat">SKU ${esc(l.sku)} · ${l.qty} × ${money(l.price)}</div></span><strong>${money(l.price * l.qty)}</strong></div>`).join("")}
+          <div class="panel"><h3>Items</h3>${(order.lines || []).map((l) => `<div class="summary-row"><span style="display:flex;align-items:center;gap:10px"><span class="thumb" style="width:42px;height:42px;border-radius:8px;overflow:hidden;flex:none">${art(productById(l.id) || l)}</span><span>${esc(l.name)}<div class="vat">SKU ${esc(l.sku)} · ${l.qty} × ${money(l.price)}</div></span></span><strong>${money(l.price * l.qty)}</strong></div>`).join("")}
             <div class="summary-row"><span>Subtotal</span><strong>${money(order.subtotal || order.total)}</strong></div>
             ${order.discount ? `<div class="summary-row"><span>Discount (${esc(order.coupon)})</span><strong>-${money(order.discount)}</strong></div>` : ""}
             <div class="summary-row"><span>Shipping (${esc(order.shipMethod || "")})</span><strong>${money(order.shipping || 0)}</strong></div>
@@ -772,7 +780,7 @@
             <tbody>${state.orders.slice(0, 7).map((o) => `<tr><td><a href="#/admin/order/${o.id}">${esc(o.id)}</a></td><td>${esc(o.customer)}</td><td>${esc(o.placed)}</td><td><span class="tag ${o.status === "Processing" ? "blue" : ""}">${esc(o.status)}</span></td><td>${money(o.total)}</td></tr>`).join("")}</tbody></table>
           </div>
           <div class="panel"><h3>Best-selling products</h3>
-            ${[["crew-tee", 700], ["pulse-anc", 642], ["bottle", 610], ["buds-pro", 520], ["serum", 510]].map(([id, n], i) => `<div class="summary-row"><span>${i + 1}. ${esc(productById(id)?.name || id)}</span><strong>${n} sold</strong></div>`).join("")}
+            ${[["crew-tee", 700], ["pulse-anc", 642], ["bottle", 610], ["buds-pro", 520], ["serum", 510]].map(([id, n], i) => `<div class="summary-row"><span style="display:flex;align-items:center;gap:8px"><span class="thumb" style="width:32px;height:32px;border-radius:6px;overflow:hidden;flex:none">${art(productById(id))}</span><span>${i + 1}. ${esc(productById(id)?.name || id)}</span></span><strong>${n} sold</strong></div>`).join("")}
           </div>
         </div>
         <div class="panel" style="margin-top:12px"><div class="shop-toolbar"><h3>Low stock</h3><a href="#/admin/inventory">Manage inventory</a></div>
@@ -783,12 +791,13 @@
     if (path === "/admin/products") {
       return adminShell("/admin/products", "Products", `<div class="shop-toolbar"><h1>Products</h1><a class="btn btn-primary" href="#/admin/product/barista">Add product</a></div>
         <div class="panel"><table class="data"><thead><tr><th>Product</th><th>SKU</th><th>Price</th><th>Stock</th><th>Status</th><th></th></tr></thead>
-        <tbody>${products.map((p) => `<tr><td>${esc(p.name)}</td><td>${esc(p.sku)}</td><td>${money(p.current)}</td><td>${p.stock}</td><td><span class="tag ${p.status === "active" ? "green" : ""}">${esc(p.status)}</span></td><td><a href="#/admin/product/${p.id}">Edit</a></td></tr>`).join("")}</tbody></table></div>`);
+        <tbody>${products.map((p) => `<tr><td><span class="thumb" style="width:32px;height:32px;border-radius:6px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:8px">${art(p)}</span>${esc(p.name)}</td><td>${esc(p.sku)}</td><td>${money(p.current)}</td><td>${p.stock}</td><td><span class="tag ${p.status === "active" ? "green" : ""}">${esc(p.status)}</span></td><td><a href="#/admin/product/${p.id}">Edit</a></td></tr>`).join("")}</tbody></table></div>`);
     }
     if (path.startsWith("/admin/product/")) {
       const p = productById(path.split("/").pop()) || products[0];
       return adminShell("/admin/products", "Edit product", `<form class="edit-grid" data-edit-product="${p.id}">
         <div class="panel"><h3>Details</h3>
+          <div class="media" style="width:120px;height:110px;border-radius:12px;overflow:hidden;margin-bottom:12px">${art(p)}</div>
           <div class="field"><label>Product name</label><input name="name" value="${esc(p.name)}"></div>
           <div class="form-grid"><div class="field"><label>URL slug</label><input name="id" value="${esc(p.id)}"></div><div class="field"><label>SKU</label><input name="sku" value="${esc(p.sku)}"></div></div>
           <div class="field"><label>Short description</label><input name="short" value="${esc(p.short)}"></div>
@@ -828,7 +837,7 @@
         <div class="edit-grid">
           <div>
             <div class="panel"><table class="data"><thead><tr><th>Product</th><th>Price</th><th>Qty</th><th>Total</th></tr></thead>
-              <tbody>${(o.lines || [{ name: "Demo items", sku: "", qty: o.items, price: o.total / o.items }]).map((l) => `<tr><td>${esc(l.name)}<div class="vat">${esc(l.sku || "")}</div></td><td>${money(l.price)}</td><td>${l.qty}</td><td>${money(l.price * l.qty)}</td></tr>`).join("")}</tbody></table>
+              <tbody>${(o.lines || [{ name: "Demo items", sku: "", qty: o.items, price: o.total / o.items }]).map((l) => `<tr><td><span style="display:flex;align-items:center;gap:8px"><span class="thumb" style="width:32px;height:32px;border-radius:6px;overflow:hidden;flex:none">${art(productById(l.id) || l)}</span><span>${esc(l.name)}<div class="vat">${esc(l.sku || "")}</div></span></span></td><td>${money(l.price)}</td><td>${l.qty}</td><td>${money(l.price * l.qty)}</td></tr>`).join("")}</tbody></table>
               <div class="summary-row total"><span>Total</span><strong>${money(o.total)}</strong></div>
             </div>
             <div class="panel" style="margin-top:12px"><h3>History</h3>${(o.history || [{ status: o.status, note: "Imported demo order", at: o.placed, by: "System" }]).map((h) => `<p><span class="tag blue">${esc(h.status)}</span> ${esc(h.note)}<br><small>${esc(h.at)} · ${esc(h.by)}</small></p>`).join("")}</div>

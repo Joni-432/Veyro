@@ -252,6 +252,30 @@ h1, h2, h3, p { margin-top: 0; }
 .perks-bar .container { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 .perks-bar strong { display: block; }
 .perks-bar span { color: #94a3b8; font-size: 13px; }
+.perk-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  cursor: default;
+}
+.perk-card:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(96, 165, 250, 0.4);
+  box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.4);
+}
+.perk-ico { font-size: 24px; transition: transform 0.2s ease; flex-shrink: 0; }
+.perk-card:hover .perk-ico { transform: scale(1.1); }
+@media (prefers-reduced-motion: reduce) {
+  .perk-card, .perk-ico { transition: none !important; transform: none !important; }
+  .perk-card:hover { transform: none !important; }
+  .perk-card:hover .perk-ico { transform: none !important; }
+}
 
 .site-footer { background: #0b1220; color: #cbd5e1; padding: 36px 0 24px; }
 .footer-grid { display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); gap: 24px; }
@@ -415,6 +439,14 @@ table.data th { color: var(--ink-500); font-size: 11px; letter-spacing: .06em; }
 .empty { background: #fff; border: 1px dashed var(--line-strong); border-radius: 16px; padding: 32px; text-align: center; color: var(--ink-500); }
 .art-svg { width: 100%; height: 100%; }
 .media .art-svg, .thumb .art-svg, .mini .art-svg, .gallery-main .art-svg { width: 100%; height: 100%; }
+.prod-img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
+.prod-fallback { width: 100%; height: 100%; border-radius: inherit; }
+.gallery-main { overflow: hidden; }
+.gallery-main .prod-img, .gallery-main .prod-fallback { min-height: 420px; }
+.thumbs button { overflow: hidden; padding: 0; }
+.thumbs .prod-img, .thumbs .prod-fallback, .thumbs .art-svg { width: 100%; height: 100%; }
+.promo .art { overflow: hidden; }
+.promo .art .prod-img, .promo .art .prod-fallback { width: 100%; height: 100%; object-fit: cover; }
 
 @media (max-width: 980px) {
   .hero-inner, .shop-layout, .pdp, .cart-layout, .check-layout, .confirm-grid, .account-layout, .split, .admin, .admin-grid, .edit-grid, .footer-grid, .kpis, .stats, .quotes, .promo-grid, .newsletter { grid-template-columns: 1fr; }
