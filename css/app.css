@@ -280,6 +280,48 @@ h1, h2, h3, p { margin-top: 0; }
 .site-footer { background: #0b1220; color: #cbd5e1; padding: 36px 0 24px; }
 .footer-grid { display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); gap: 24px; }
 .site-footer a { color: #cbd5e1; display: block; margin: 6px 0; }
+.site-footer a:not(.logo) {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  transition: color .2s ease, transform .2s ease;
+}
+.site-footer a:not(.logo)::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform .22s ease;
+}
+.site-footer a:not(.logo):hover,
+.site-footer a:not(.logo):focus-visible {
+  color: #fff;
+  transform: translateX(4px);
+}
+.site-footer a:not(.logo):hover::after,
+.site-footer a:not(.logo):focus-visible::after {
+  transform: scaleX(1);
+}
+.site-footer a:not(.logo):focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-footer a:not(.logo),
+  .site-footer a:not(.logo)::after {
+    transition: none;
+  }
+  .site-footer a:not(.logo):hover,
+  .site-footer a:not(.logo):focus-visible {
+    transform: none;
+  }
+}
 .site-footer h4 { color: #fff; margin: 0 0 10px; }
 .footer-bottom { margin-top: 28px; padding-top: 16px; border-top: 1px solid #1e293b; font-size: 13px; color: #94a3b8; }
 
